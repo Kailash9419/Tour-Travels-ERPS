@@ -1,0 +1,19 @@
+# Environment & secrets
+.env
+server/.env
+*.env.local
+
+# Dependencies
+node_modules/
+server/node_modules/
+
+# Logs & temp files
+*.log
+*.tmp
+server/db/*.tmp
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

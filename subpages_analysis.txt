@@ -1,0 +1,195 @@
+=== URL: https://www.mvdtravels.com/about ===
+Title: MAA VARAHI DARSHAN - About
+A:  -> /home
+A: MAA VARAHI DARSHAN -> /home
+li: Home
+A: Home -> /home
+li: About
+A: About -> /about
+li: Tours
+A: Tours -> /tours
+li: Gallery
+A: Gallery -> /gallery
+li: Booking | Enquiry
+A: Booking | Enquiry -> /booking-enquiry
+A: MAA VARAHI DARSHAN -> /home
+li: Home
+A: Home -> /home
+li: About
+A: About -> /about
+li: Tours
+A: Tours -> /tours
+li: Gallery
+A: Gallery -> /gallery
+li: Booking | Enquiry
+A: Booking | Enquiry -> /booking-enquiry
+li: MoreHomeAboutToursGalleryBooking | Enquiry
+a: More
+li: Home
+A: Home -> /home
+li: About
+A: About -> /about
+li: Tours
+A: Tours -> /tours
+li: Gallery
+A: Gallery -> /gallery
+li: Booking | Enquiry
+A: Booking | Enquiry -> /booking-enquiry
+h2: About MAA VARAHI DARSHAN
+A:  -> #h.p8zsoluq524z
+p: Ham Uttarakhand ke safar ko safe, comfortable aur pocket-friendly banate hain.
+p: With Maa Varahi Darshan, you get reliable taxi service for Chaar Dham Yatra, local sightseeing, and long-distance routes.
+p: Hamare experienced drivers, clean gaadiyaan aur on-time pickup aapki har yatra ko stress-free aur memorable bana dete hain.
+p: Chahe aap Haldwani se Delhi ja rahe ho, ya Dehradun se Kedarnath — humesha best service aur genuine fare ka promise.
+A: Whatsapp Now -> https://www.google.com/url?q=https%3A%2F%2Fwa.me%2F918160240124&sa=D&sntz=1&usg=AOvVaw1C2KfVknQdIH4Vw7JdWXSu
+p: Whatsapp Now
+A: +91 81602 40124 -> tel:+918160240124
+A:  -> https://www.google.com/url?q=https%3A%2F%2Fwww.instagram.com%2Fm_v_d_travels_hld_2497&sa=D&sntz=1&usg=AOvVaw1uD6RXYQA4snY9EqJtYwPJ
+A:  -> https://www.google.com/url?q=https%3A%2F%2Fwww.facebook.com%2Fprofile.php%3Fid%3D100088380717059&sa=D&sntz=1&usg=AOvVaw3AbPeD2plLkRuUqIEpf9Ma
+A:  -> https://www.google.com/url?q=https%3A%2F%2Fwa.me%2F918160240124%3Ftext%3DHi%252C%2BI%2Bwant%2Bto%2Bbook%2Ba%2Btaxy%2Bservice.&sa=D&sntz=1&usg=AOvVaw1kWqHQsQg2qEb-WS0sTLm6
+IFRAME: https://maps-api-ssl.google.com/maps?hl=en-US&ll=29.237907,79.512465&output=embed&q=29.237939,79.512328&z=19
+
+
+=== URL: https://www.mvdtravels.com/tours ===
+Title: MAA VARAHI DARSHAN - Tours
+A:  -> /home
+A: MAA VARAHI DARSHAN -> /home
+li: Home
+A: Home -> /home
+li: About
+A: About -> /about
+li: Tours
+A: Tours -> /tours
+li: Gallery
+A: Gallery -> /gallery
+li: Booking | Enquiry
+A: Booking | Enquiry -> /booking-enquiry
+A: MAA VARAHI DARSHAN -> /home
+li: Home
+A: Home -> /home
+li: About
+A: About -> /about
+li: Tours
+A: Tours -> /tours
+li: Gallery
+A: Gallery -> /gallery
+li: Booking | Enquiry
+A: Booking | Enquiry -> /booking-enquiry
+li: MoreHomeAboutToursGalleryBooking | Enquiry
+a: More
+li: Home
+A: Home -> /home
+li: About
+A: About -> /about
+li: Tours
+A: Tours -> /tours
+li: Gallery
+A: Gallery -> /gallery
+li: Booking | Enquiry
+A: Booking | Enquiry -> /booking-enquiry
+A: Chat on Whatsapp -> https://www.google.com/url?q=https%3A%2F%2Fwa.me%2F918160240124&sa=D&sntz=1&usg=AOvVaw1C2KfVknQdIH4Vw7JdWXSu
+p: Chat on Whatsapp
+A: Whatsapp Now -> https://www.google.com/url?q=https%3A%2F%2Fwa.me%2F918160240124&sa=D&sntz=1&usg=AOvVaw1C2KfVknQdIH4Vw7JdWXSu
+p: Whatsapp Now
+A: +91 81602 40124 -> tel:+918160240124
+A:  -> https://www.google.com/url?q=https%3A%2F%2Fwww.instagram.com%2Fm_v_d_travels_hld_2497&sa=D&sntz=1&usg=AOvVaw1uD6RXYQA4snY9EqJtYwPJ
+A:  -> https://www.google.com/url?q=https%3A%2F%2Fwww.facebook.com%2Fprofile.php%3Fid%3D100088380717059&sa=D&sntz=1&usg=AOvVaw3AbPeD2plLkRuUqIEpf9Ma
+A:  -> https://www.google.com/url?q=https%3A%2F%2Fwa.me%2F918160240124%3Ftext%3DHi%252C%2BI%2Bwant%2Bto%2Bbook%2Ba%2Btaxy%2Bservice.&sa=D&sntz=1&usg=AOvVaw1kWqHQsQg2qEb-WS0sTLm6
+IFRAME: https://maps-api-ssl.google.com/maps?hl=en-US&ll=29.237907,79.512465&output=embed&q=29.237939,79.512328&z=19
+
+
+=== URL: https://www.mvdtravels.com/gallery ===
+Title: MAA VARAHI DARSHAN - Gallery
+A:  -> /home
+A: MAA VARAHI DARSHAN -> /home
+li: Home
+A: Home -> /home
+li: About
+A: About -> /about
+li: Tours
+A: Tours -> /tours
+li: Gallery
+A: Gallery -> /gallery
+li: Booking | Enquiry
+A: Booking | Enquiry -> /booking-enquiry
+A: MAA VARAHI DARSHAN -> /home
+li: Home
+A: Home -> /home
+li: About
+A: About -> /about
+li: Tours
+A: Tours -> /tours
+li: Gallery
+A: Gallery -> /gallery
+li: Booking | Enquiry
+A: Booking | Enquiry -> /booking-enquiry
+li: MoreHomeAboutToursGalleryBooking | Enquiry
+a: More
+li: Home
+A: Home -> /home
+li: About
+A: About -> /about
+li: Tours
+A: Tours -> /tours
+li: Gallery
+A: Gallery -> /gallery
+li: Booking | Enquiry
+A: Booking | Enquiry -> /booking-enquiry
+h1: Gallery
+A: Whatsapp Now -> https://www.google.com/url?q=https%3A%2F%2Fwa.me%2F918160240124&sa=D&sntz=1&usg=AOvVaw1C2KfVknQdIH4Vw7JdWXSu
+p: Whatsapp Now
+A: +91 81602 40124 -> tel:+918160240124
+A:  -> https://www.google.com/url?q=https%3A%2F%2Fwww.instagram.com%2Fm_v_d_travels_hld_2497&sa=D&sntz=1&usg=AOvVaw1uD6RXYQA4snY9EqJtYwPJ
+A:  -> https://www.google.com/url?q=https%3A%2F%2Fwww.facebook.com%2Fprofile.php%3Fid%3D100088380717059&sa=D&sntz=1&usg=AOvVaw3AbPeD2plLkRuUqIEpf9Ma
+A:  -> https://www.google.com/url?q=https%3A%2F%2Fwa.me%2F918160240124%3Ftext%3DHi%252C%2BI%2Bwant%2Bto%2Bbook%2Ba%2Btaxy%2Bservice.&sa=D&sntz=1&usg=AOvVaw1kWqHQsQg2qEb-WS0sTLm6
+IFRAME: https://maps-api-ssl.google.com/maps?hl=en-US&ll=29.237907,79.512465&output=embed&q=29.237939,79.512328&z=19
+
+
+=== URL: https://www.mvdtravels.com/booking-enquiry ===
+Title: MAA VARAHI DARSHAN - Booking | Enquiry
+A:  -> /home
+A: MAA VARAHI DARSHAN -> /home
+li: Home
+A: Home -> /home
+li: About
+A: About -> /about
+li: Tours
+A: Tours -> /tours
+li: Gallery
+A: Gallery -> /gallery
+li: Booking | Enquiry
+A: Booking | Enquiry -> /booking-enquiry
+A: MAA VARAHI DARSHAN -> /home
+li: Home
+A: Home -> /home
+li: About
+A: About -> /about
+li: Tours
+A: Tours -> /tours
+li: Gallery
+A: Gallery -> /gallery
+li: Booking | Enquiry
+A: Booking | Enquiry -> /booking-enquiry
+li: MoreHomeAboutToursGalleryBooking | Enquiry
+a: More
+li: Home
+A: Home -> /home
+li: About
+A: About -> /about
+li: Tours
+A: Tours -> /tours
+li: Gallery
+A: Gallery -> /gallery
+li: Booking | Enquiry
+A: Booking | Enquiry -> /booking-enquiry
+A:  -> https://docs.google.com/forms/d/e/1FAIpQLSfocah0YNRC0hz_GBwLEKMQwm98hXO8TLLWlgDbUcmyMlLZqg/viewform
+IFRAME: https://docs.google.com/forms/d/e/1FAIpQLSfocah0YNRC0hz_GBwLEKMQwm98hXO8TLLWlgDbUcmyMlLZqg/viewform?embedded=true
+A: Whatsapp Now -> https://www.google.com/url?q=https%3A%2F%2Fwa.me%2F918160240124&sa=D&sntz=1&usg=AOvVaw1C2KfVknQdIH4Vw7JdWXSu
+p: Whatsapp Now
+A: +91 81602 40124 -> tel:+918160240124
+A:  -> https://www.google.com/url?q=https%3A%2F%2Fwww.instagram.com%2Fm_v_d_travels_hld_2497&sa=D&sntz=1&usg=AOvVaw1uD6RXYQA4snY9EqJtYwPJ
+A:  -> https://www.google.com/url?q=https%3A%2F%2Fwww.facebook.com%2Fprofile.php%3Fid%3D100088380717059&sa=D&sntz=1&usg=AOvVaw3AbPeD2plLkRuUqIEpf9Ma
+A:  -> https://www.google.com/url?q=https%3A%2F%2Fwa.me%2F918160240124%3Ftext%3DHi%252C%2BI%2Bwant%2Bto%2Bbook%2Ba%2Btaxy%2Bservice.&sa=D&sntz=1&usg=AOvVaw1kWqHQsQg2qEb-WS0sTLm6
+IFRAME: https://maps-api-ssl.google.com/maps?hl=en-US&ll=29.237907,79.512465&output=embed&q=29.237939,79.512328&z=19
+
+
