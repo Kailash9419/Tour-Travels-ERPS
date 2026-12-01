@@ -16,24 +16,99 @@ document.addEventListener("DOMContentLoaded", function () {
       date: "2026-10-22",
       time: "06:00"
     },
-    routes: (function () {
-      try {
-        const saved = localStorage.getItem("mvd_custom_routes");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        }
-      } catch (e) {
-        console.warn("Could not read custom routes from localStorage", e);
-      }
-      return [...POPULAR_ROUTES];
-    })(),
+    routes: [...POPULAR_ROUTES],
     bookings: [...INITIAL_BOOKINGS],
     enquiries: [...INITIAL_ENQUIRIES],
     fleet: [...INITIAL_FLEET],
     drivers: [...INITIAL_DRIVERS],
     reels: typeof INSTAGRAM_REEL_REVIEWS !== "undefined" ? [...INSTAGRAM_REEL_REVIEWS] : []
   };
+
+  // Centralized Backend API Helper
+  async function apiFetch(url, options = {}) {
+    const token = localStorage.getItem("mvd_auth_token");
+    const headers = {
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {})
+    };
+    const res = await fetch(url, {
+      ...options,
+      credentials: "include",
+      headers
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 && url.startsWith("/api/v1/admin")) {
+      localStorage.removeItem("mvd_current_user");
+      localStorage.removeItem("mvd_auth_token");
+      state.currentUser = null;
+    }
+    return { ok: res.ok, status: res.status, data };
+  }
+
+  async function loadPublicDataFromServer() {
+    try {
+      const [routesRes, fleetRes, reelsRes] = await Promise.all([
+        apiFetch("/api/v1/public/routes"),
+        apiFetch("/api/v1/public/fleet"),
+        apiFetch("/api/v1/public/reels")
+      ]);
+      if (routesRes.ok && Array.isArray(routesRes.data.routes)) {
+        state.routes = routesRes.data.routes;
+        renderCleanRoutesGrid();
+        if (typeof window.reloadBookingRoutesDropdown === "function") {
+          window.reloadBookingRoutesDropdown();
+        }
+      }
+      if (fleetRes.ok && Array.isArray(fleetRes.data.fleet)) {
+        state.fleet = fleetRes.data.fleet;
+        renderCleanFleetGrid();
+      }
+      if (reelsRes.ok && Array.isArray(reelsRes.data.reels)) {
+        state.reels = reelsRes.data.reels;
+        if (typeof window.renderPublicReels === "function") {
+          window.renderPublicReels();
+        }
+      }
+    } catch (err) {
+      console.warn("Could not sync public catalog from backend:", err.message);
+    }
+  }
+
+  async function loadAdminDataFromServer() {
+    try {
+      const [enqRes, bookRes, fleetRes, drvRes, routesRes, reelsRes] = await Promise.all([
+        apiFetch("/api/v1/admin/enquiries"),
+        apiFetch("/api/v1/admin/bookings"),
+        apiFetch("/api/v1/admin/fleet"),
+        apiFetch("/api/v1/admin/drivers"),
+        apiFetch("/api/v1/admin/routes"),
+        apiFetch("/api/v1/admin/reels")
+      ]);
+
+      if ([enqRes, bookRes, fleetRes, drvRes].some(r => r.status === 401)) {
+        switchView("website");
+        openAdminLoginModal();
+        return false;
+      }
+
+      if (enqRes.ok && Array.isArray(enqRes.data.enquiries)) state.enquiries = enqRes.data.enquiries;
+      if (bookRes.ok && Array.isArray(bookRes.data.bookings)) state.bookings = bookRes.data.bookings;
+      if (fleetRes.ok && Array.isArray(fleetRes.data.fleet)) state.fleet = fleetRes.data.fleet;
+      if (drvRes.ok && Array.isArray(drvRes.data.drivers)) state.drivers = drvRes.data.drivers;
+      if (routesRes.ok && Array.isArray(routesRes.data.routes)) state.routes = routesRes.data.routes;
+      if (reelsRes.ok && Array.isArray(reelsRes.data.reels)) state.reels = reelsRes.data.reels;
+
+      if (typeof window.refreshAllocationDropdowns === "function") {
+        window.refreshAllocationDropdowns();
+      }
+      renderAdminDashboard();
+      return true;
+    } catch (err) {
+      console.warn("Could not load admin data from backend:", err.message);
+      return false;
+    }
+  }
 
   // DOM Elements
   const demoSwitchWebsite = document.getElementById("demo-switch-website");
@@ -56,6 +131,7 @@ document.addEventListener("DOMContentLoaded", function () {
   initPassengerBookingModal();
   initAdminDashboard();
   initThemeSwitcher();
+  loadPublicDataFromServer();
 
   /* ==========================================================================
      THEME SWITCHER LOGIC (Admin Controlled Brand Re-Theming)
@@ -145,10 +221,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function handleAdminAccess() {
     const savedUser = localStorage.getItem("mvd_current_user");
-    if (savedUser) {
+    const savedToken = localStorage.getItem("mvd_auth_token");
+    if (savedUser && savedToken) {
       try {
         state.currentUser = JSON.parse(savedUser);
+        updateAdminSidebarUser();
         switchView("admin");
+        loadAdminDataFromServer();
         return;
       } catch (e) {}
     }
@@ -219,39 +298,13 @@ document.addEventListener("DOMContentLoaded", function () {
             closeAdminLoginModal();
             updateAdminSidebarUser();
             switchView("admin");
+            await loadAdminDataFromServer();
             return;
           } else {
             showError(data.error || "Invalid email or password.");
           }
         } catch (fetchErr) {
-          // Offline fallback
-          if (email === "kundan@mvdtravels.com" && password === "Kundan@MVD2026!") {
-            const user = { id: "user-01", email, fullName: "Kundan Singh", role: "super_admin", title: "Founder & Super Admin" };
-            state.currentUser = user;
-            localStorage.setItem("mvd_current_user", JSON.stringify(user));
-            closeAdminLoginModal();
-            updateAdminSidebarUser();
-            switchView("admin");
-            return;
-          } else if (email === "manish@mvdtravels.com" && password === "Manish@MVD2026!") {
-            const user = { id: "user-02", email, fullName: "Manish Joshi", role: "operations_lead", title: "Operations Lead" };
-            state.currentUser = user;
-            localStorage.setItem("mvd_current_user", JSON.stringify(user));
-            closeAdminLoginModal();
-            updateAdminSidebarUser();
-            switchView("admin");
-            return;
-          } else if (email === "dispatch@mvdtravels.com" && password === "Dispatch@MVD2026!") {
-            const user = { id: "user-03", email, fullName: "Dispatcher Desk", role: "dispatcher", title: "Dispatcher" };
-            state.currentUser = user;
-            localStorage.setItem("mvd_current_user", JSON.stringify(user));
-            closeAdminLoginModal();
-            updateAdminSidebarUser();
-            switchView("admin");
-            return;
-          } else {
-            showError("Invalid email or password. Please use authorized credentials.");
-          }
+          showError("Unable to reach server. Please ensure the backend server is running.");
         } finally {
           submitBtn.disabled = false;
           submitBtn.innerHTML = "<span>🔒 Secure Login to Command Center</span>";
@@ -491,7 +544,7 @@ document.addEventListener("DOMContentLoaded", function () {
       return base;
     }
 
-    form.addEventListener("submit", function (e) {
+    form.addEventListener("submit", async function (e) {
       e.preventDefault();
 
       const custName = document.getElementById("modal-cust-name").value.trim();
@@ -499,65 +552,59 @@ document.addEventListener("DOMContentLoaded", function () {
       const pickupAddr = document.getElementById("modal-pickup-addr").value.trim();
       const dropAddr = document.getElementById("modal-drop-addr").value.trim();
 
-      const randomId = Math.floor(1000 + Math.random() * 9000);
-      const refId = `MVD-26-${randomId}`;
-
       const curRoute = (state.routes || POPULAR_ROUTES).find(r => r.id === state.calculator.routeId) || state.routes[0];
       const curVeh = VEHICLE_CATEGORIES.find(v => v.id === state.calculator.vehicleId);
       const fare = calculateFareNow();
+      const routeLabel = `${curRoute.from} ➔ ${curRoute.to}`;
 
-      // Add to Enquiries and Bookings State
-      const newEnq = {
-        id: `ENQ-${randomId}`,
-        name: custName,
-        phone: custPhone,
-        route: `${curRoute.from} ➔ ${curRoute.to}`,
-        dates: state.calculator.date,
-        vehicleType: curVeh.name,
-        passengers: 3,
-        source: "Website Booking Form",
-        status: "New",
-        timestamp: "Just now",
-        quotedFare: fare,
-        message: `Pickup: ${pickupAddr} | Drop: ${dropAddr || 'Main Market'}`
-      };
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const origBtnHtml = submitBtn ? submitBtn.innerHTML : "";
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Submitting...";
+      }
 
-      const newBooking = {
-        refId: refId,
-        customerName: custName,
-        phone: custPhone,
-        tripType: state.calculator.tripType === "round-trip" ? "Round Trip" : "One-Way",
-        route: `${curRoute.from} ➔ ${curRoute.to}`,
-        pickupDate: state.calculator.date,
-        pickupTime: "07:00 AM",
-        pickupAddress: pickupAddr,
-        dropAddress: dropAddr || "Destination Point",
-        passengers: 3,
-        vehicleId: "VEH-01",
-        vehiclePlate: "UK04-TA-5678",
-        vehicleModel: curVeh.name.split("/")[0],
-        driverId: "DRV-02",
-        driverName: "Manish Joshi",
-        driverPhone: "+91 81602 40124",
-        fareQuoted: fare,
-        advancePaid: 0,
-        balanceDue: fare,
-        status: "Confirmed",
-        notes: "Direct booking request with hill-certified pilot."
-      };
+      let refId = `ENQ-${Math.floor(1000 + Math.random() * 9000)}`;
+      try {
+        const { ok, data } = await apiFetch("/api/v1/public/enquiries", {
+          method: "POST",
+          body: JSON.stringify({
+            name: custName,
+            phone: custPhone,
+            route: routeLabel,
+            dates: state.calculator.date,
+            vehicleType: curVeh.name,
+            passengers: 3,
+            notes: `Trip: ${state.calculator.tripType} | Pickup: ${pickupAddr} | Drop: ${dropAddr || "Main Market"} | Est. Fare: ₹${fare}`
+          })
+        });
 
-      state.enquiries.unshift(newEnq);
-      state.bookings.unshift(newBooking);
+        if (ok && data.enquiry) {
+          refId = data.enquiry.id;
+          state.enquiries.unshift(data.enquiry);
+        } else {
+          alert(data.error || "Could not submit booking enquiry. Please try again.");
+          return;
+        }
+      } catch (err) {
+        alert("Unable to reach server. Please try again or call +91 81602 40124.");
+        return;
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origBtnHtml;
+        }
+      }
 
       // Populate Success Modal
       document.getElementById("modal-ref-number").textContent = refId;
-      document.getElementById("modal-summary-route").textContent = `${curRoute.from} ➔ ${curRoute.to}`;
+      document.getElementById("modal-summary-route").textContent = routeLabel;
       document.getElementById("modal-summary-fare").textContent = `₹${fare.toLocaleString('en-IN')}`;
 
       // WhatsApp link
       const waText = encodeURIComponent(
         `*Hi MVD Travels!* I just submitted a cab booking on your website.\n\n` +
-        `*Booking Ref:* ${refId}\n` +
+        `*Enquiry Ref:* ${refId}\n` +
         `*Name:* ${custName}\n` +
         `*Phone:* ${custPhone}\n` +
         `*Route:* ${curRoute.from} to ${curRoute.to}\n` +
@@ -1599,7 +1646,7 @@ document.addEventListener("DOMContentLoaded", function () {
                   <span style="font-weight: 700; color: var(--brand-primary);">${r.views}</span> views
                 </td>
                 <td>
-                  <button class="btn btn-outline btn-sm btn-delete-reel" data-index="${idx}" style="color: var(--accent-red); border-color: #FCA5A5;">
+                  <button class="btn btn-outline btn-sm btn-delete-reel" data-index="${idx}" data-reel-id="${r.id}" style="color: var(--accent-red); border-color: #FCA5A5;">
                     Delete
                   </button>
                 </td>
@@ -1613,33 +1660,24 @@ document.addEventListener("DOMContentLoaded", function () {
     // Handle Form Submit
     const form = document.getElementById("admin-add-reel-form");
     if (form) {
-      form.addEventListener("submit", function (e) {
+      form.addEventListener("submit", async function (e) {
         e.preventDefault();
-        const url = document.getElementById("admin-reel-url").value;
-        const customer = document.getElementById("admin-reel-customer").value;
-        const route = document.getElementById("admin-reel-route").value;
-        const driver = document.getElementById("admin-reel-driver").value;
-        const caption = document.getElementById("admin-reel-caption").value;
+        const url = document.getElementById("admin-reel-url").value.trim();
+        const customer = document.getElementById("admin-reel-customer").value.trim();
+        const route = document.getElementById("admin-reel-route").value.trim();
+        const driver = document.getElementById("admin-reel-driver").value.trim();
+        const caption = document.getElementById("admin-reel-caption").value.trim();
 
-        const newReel = {
-          id: "reel-" + Date.now(),
-          customerName: customer,
-          origin: "Verified Passenger",
-          route: route,
-          driver: driver,
-          vehicle: "Hill Cab",
-          reelUrl: url || "https://www.instagram.com/reel/",
-          instagramId: "custom_" + Date.now(),
-          caption: caption,
-          duration: "0:45",
-          views: "1.5K",
-          likes: "185",
-          gradientBg: "linear-gradient(135deg, #1E1B4B 0%, #4338CA 50%, #F97316 100%)",
-          tag: "Customer Story",
-          verified: true
-        };
+        const { ok, data } = await apiFetch("/api/v1/admin/reels", {
+          method: "POST",
+          body: JSON.stringify({ customerName: customer, route, driver, caption, reelUrl: url })
+        });
+        if (!ok || !data.reel) {
+          alert(data.error || "Failed to publish reel.");
+          return;
+        }
 
-        state.reels.unshift(newReel);
+        state.reels.unshift(data.reel);
         if (typeof window.renderPublicReels === "function") window.renderPublicReels();
         renderAdminReels(container);
         const countBadge = document.getElementById("nav-count-reels");
@@ -1650,10 +1688,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Handle Delete
     container.querySelectorAll(".btn-delete-reel").forEach(btn => {
-      btn.addEventListener("click", function () {
-        const idx = parseInt(this.dataset.index, 10);
+      btn.addEventListener("click", async function () {
+        const reelId = this.dataset.reelId;
         if (confirm("Kya aap sach me is reel review ko website se hatana chahte hain?")) {
-          state.reels.splice(idx, 1);
+          const { ok, data } = await apiFetch(`/api/v1/admin/reels/${encodeURIComponent(reelId)}`, {
+            method: "DELETE"
+          });
+          if (!ok) {
+            alert(data.error || "Failed to delete reel.");
+            return;
+          }
+          state.reels = state.reels.filter(r => r.id !== reelId);
           if (typeof window.renderPublicReels === "function") window.renderPublicReels();
           renderAdminReels(container);
           const countBadge = document.getElementById("nav-count-reels");
@@ -1845,7 +1890,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // Handle Form Submit
     const form = document.getElementById("admin-add-route-form");
     if (form) {
-      form.addEventListener("submit", function (e) {
+      form.addEventListener("submit", async function (e) {
         e.preventDefault();
         const from = document.getElementById("route-input-from").value.trim();
         const to = document.getElementById("route-input-to").value.trim();
@@ -1860,30 +1905,20 @@ document.addEventListener("DOMContentLoaded", function () {
         const desc = document.getElementById("route-input-desc").value.trim();
 
         const stops = rawStops ? rawStops.split(",").map(s => s.trim()).filter(Boolean) : [from, to];
-        const routeId = `${from.toLowerCase().replace(/[^a-z0-9]/g, "-")}-${to.toLowerCase().replace(/[^a-z0-9]/g, "-")}-${Date.now().toString().slice(-4)}`;
 
-        const newRoute = {
-          id: routeId,
-          from: from,
-          to: to,
-          category: category,
-          distance: distance,
-          duration: duration,
-          highways: highways,
-          startingFare: startingFare,
-          popular: true,
-          image: image,
-          permitBadge: permitBadge,
-          stops: stops,
-          description: desc || `${from} to ${to} outstation cab transit with experienced commercial drivers and 100% verified All India Permit compliance.`
-        };
+        const { ok, data } = await apiFetch("/api/v1/admin/routes", {
+          method: "POST",
+          body: JSON.stringify({
+            from, to, category, distance, duration, highways,
+            startingFare, permitBadge, image, stops, description: desc
+          })
+        });
+        if (!ok || !data.route) {
+          alert(data.error || "Failed to publish route.");
+          return;
+        }
 
-        state.routes.unshift(newRoute);
-        try {
-          localStorage.setItem("mvd_custom_routes", JSON.stringify(state.routes));
-        } catch (err) {}
-
-        // Re-render website routes and admin routes
+        state.routes.unshift(data.route);
         renderCleanRoutesGrid();
         if (typeof window.reloadBookingRoutesDropdown === "function") {
           window.reloadBookingRoutesDropdown();
@@ -1898,13 +1933,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // Handle Delete Route
     container.querySelectorAll(".btn-delete-route").forEach(btn => {
-      btn.addEventListener("click", function () {
+      btn.addEventListener("click", async function () {
         const rId = this.dataset.routeId;
         if (confirm("Kya aap sach me is route ko website se hatana chahte hain?")) {
+          const { ok, data } = await apiFetch(`/api/v1/admin/routes/${encodeURIComponent(rId)}`, {
+            method: "DELETE"
+          });
+          if (!ok) {
+            alert(data.error || "Failed to delete route.");
+            return;
+          }
           state.routes = state.routes.filter(r => r.id !== rId);
-          try {
-            localStorage.setItem("mvd_custom_routes", JSON.stringify(state.routes));
-          } catch (err) {}
           renderCleanRoutesGrid();
           if (typeof window.reloadBookingRoutesDropdown === "function") {
             window.reloadBookingRoutesDropdown();
@@ -1919,12 +1958,16 @@ document.addEventListener("DOMContentLoaded", function () {
     // Handle Reset Default Routes
     const resetBtn = document.getElementById("btn-reset-default-routes");
     if (resetBtn) {
-      resetBtn.addEventListener("click", function () {
+      resetBtn.addEventListener("click", async function () {
         if (confirm("Kya aap sabhi routes ko original default corridors me reset karna chahte hain?")) {
-          state.routes = [...POPULAR_ROUTES];
-          try {
-            localStorage.removeItem("mvd_custom_routes");
-          } catch (err) {}
+          const { ok, data } = await apiFetch("/api/v1/admin/routes/reset", {
+            method: "POST"
+          });
+          if (!ok || !Array.isArray(data.routes)) {
+            alert(data.error || "Failed to reset routes.");
+            return;
+          }
+          state.routes = data.routes;
           renderCleanRoutesGrid();
           if (typeof window.reloadBookingRoutesDropdown === "function") {
             window.reloadBookingRoutesDropdown();
@@ -1951,11 +1994,14 @@ document.addEventListener("DOMContentLoaded", function () {
     const dateInput = document.getElementById("alloc-date-input");
     const conflictAlert = document.getElementById("alloc-conflict-alert");
 
-    vehSelect.innerHTML = `<option value="">Select Vehicle...</option>` +
-      state.fleet.map(v => `<option value="${v.id}">${v.plate} — ${v.model} (${v.status})</option>`).join("");
+    window.refreshAllocationDropdowns = function () {
+      vehSelect.innerHTML = `<option value="">Select Vehicle...</option>` +
+        state.fleet.map(v => `<option value="${v.id}">${v.plate} — ${v.model} (${v.status})</option>`).join("");
 
-    drvSelect.innerHTML = `<option value="">Select Pilot...</option>` +
-      state.drivers.map(d => `<option value="${d.id}">${d.name} — ${d.badge} (${d.status})</option>`).join("");
+      drvSelect.innerHTML = `<option value="">Select Pilot...</option>` +
+        state.drivers.map(d => `<option value="${d.id}">${d.name} — ${d.badge} (${d.status})</option>`).join("");
+    };
+    window.refreshAllocationDropdowns();
 
     vehSelect.addEventListener("change", runConflictCheck);
     drvSelect.addEventListener("change", runConflictCheck);
@@ -1989,7 +2035,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     }
 
-    form.addEventListener("submit", function (e) {
+    form.addEventListener("submit", async function (e) {
       e.preventDefault();
       const custName = document.getElementById("alloc-customer-name").value.trim();
       const custPhone = document.getElementById("alloc-customer-phone").value.trim();
@@ -1998,40 +2044,44 @@ document.addEventListener("DOMContentLoaded", function () {
 
       const veh = state.fleet.find(v => v.id === vehSelect.value);
       const drv = state.drivers.find(d => d.id === drvSelect.value);
+      if (!veh || !drv) {
+        alert("Please select both a vehicle and a pilot.");
+        return;
+      }
 
-      const randomId = Math.floor(1000 + Math.random() * 9000);
-      const newRef = `MVD-26-${randomId}`;
-
-      state.bookings.unshift({
-        refId: newRef,
-        customerName: custName,
-        phone: custPhone,
-        tripType: "Outstation",
-        route: route,
-        pickupDate: dateInput.value,
-        pickupTime: "07:00 AM",
-        pickupAddress: "Pickup Location",
-        dropAddress: "Destination Point",
-        passengers: 4,
-        vehicleId: veh.id,
-        vehiclePlate: veh.plate,
-        vehicleModel: veh.model,
-        driverId: drv.id,
-        driverName: drv.name,
-        driverPhone: drv.phone,
-        fareQuoted: fare,
-        advancePaid: 1000,
-        balanceDue: fare - 1000,
-        status: "Confirmed",
-        notes: "Allocated via Operations Portal."
+      const { ok, status, data } = await apiFetch("/api/v1/admin/bookings/allocate", {
+        method: "POST",
+        body: JSON.stringify({
+          customerName: custName,
+          phone: custPhone,
+          route,
+          pickupDate: dateInput.value,
+          vehiclePlate: veh.plate,
+          vehicleModel: veh.model,
+          driverName: drv.name,
+          driverPhone: drv.phone,
+          fareQuoted: fare
+        })
       });
 
+      if (status === 409) {
+        conflictAlert.style.display = "flex";
+        conflictAlert.querySelector(".conflict-msg-text").textContent = data.error || "Vehicle or Driver conflict detected.";
+        return;
+      }
+      if (!ok || !data.booking) {
+        alert(data.error || "Failed to schedule booking.");
+        return;
+      }
+
+      state.bookings.unshift(data.booking);
       veh.status = "Scheduled";
       drv.status = "Scheduled";
+      window.refreshAllocationDropdowns();
 
       modal.classList.remove("active");
       form.reset();
-      alert(`Trip ${newRef} scheduled successfully with ${drv.name} on ${veh.plate}!`);
+      alert(`Trip ${data.booking.refId} scheduled successfully with ${drv.name} on ${veh.plate}!`);
       renderAdminDashboard();
     });
 
